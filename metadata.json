@@ -1,0 +1,6 @@
+{
+  "name": "Atlas Front",
+  "description": "A GeoWar-inspired grand strategy war game featuring granular province and city conquest, BFS supply lines, encirclement, combined arms combat, diplomacy, and autonomous AI factions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

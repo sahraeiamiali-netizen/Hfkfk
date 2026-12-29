@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private player profile, wallet balance, VIP status, and owned in-app store packs.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "gems": { "type": "number" },
+        "isVip": { "type": "boolean" },
+        "ownedPackIds": { "type": "array" },
+        "activeBorderTheme": { "type": "string", "enum": ["default", "gold", "crimson", "emerald"] },
+        "wins": { "type": "number" },
+        "matchesPlayed": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "gems", "isVip", "ownedPackIds", "activeBorderTheme", "wins", "matchesPlayed", "createdAt", "updatedAt"]
+    },
+    "PurchaseReceipt": {
+      "title": "PurchaseReceipt",
+      "description": "Immutable in-app purchase receipt stored under the owning user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 2, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": { "type": "string", "enum": ["gem_pack", "bundle", "cosmetic", "boost"] },
+        "priceLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "gemsGranted": { "type": "number" },
+        "mode": { "type": "string", "enum": ["sandbox", "admin_manual"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "productId", "productTitle", "kind", "priceLabel", "gemsGranted", "mode", "createdAt"]
+    },
+    "OnlineRoom": {
+      "title": "OnlineRoom",
+      "description": "Shared online multiplayer server/room metadata and turn state.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 4, "maxLength": 12, "pattern": "^[A-Z0-9]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "serverRegion": { "type": "string", "enum": ["middle_east", "europe", "global"] },
+        "scenario": { "type": "string", "enum": ["modern", "coldfront", "fragmented"] },
+        "status": { "type": "string", "enum": ["waiting", "active", "finished"] },
+        "hostUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "maxPlayers": { "type": "number" },
+        "turn": { "type": "number" },
+        "activeSeatIndex": { "type": "number" },
+        "playerUids": { "type": "array" },
+        "lastActionSummary": { "type": "string", "maxLength": 200 },
+        "winnerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "title", "serverRegion", "scenario", "status", "hostUid", "maxPlayers", "turn", "activeSeatIndex", "playerUids", "lastActionSummary", "winnerUid", "createdAt", "updatedAt"]
+    },
+    "RoomSeat": {
+      "title": "RoomSeat",
+      "description": "A player's reserved nation seat inside an online multiplayer room.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "countryId": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-z0-9_\\-]+$" },
+        "seatIndex": { "type": "number" },
+        "isHost": { "type": "boolean" },
+        "isVip": { "type": "boolean" },
+        "ready": { "type": "boolean" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "roomId", "displayName", "countryId", "seatIndex", "isHost", "isVip", "ready", "joinedAt"]
+    },
+    "RoomAction": {
+      "title": "RoomAction",
+      "description": "Authoritative compact delta event synchronized to all players in an online room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "actorCountryId": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-z0-9_\\-]+$" },
+        "turn": { "type": "number" },
+        "type": { "type": "string", "enum": ["attack_capture", "recruit", "build", "war_declare", "end_turn", "chat", "boost_supply", "country_claim"] },
+        "provinceId": { "type": "string", "maxLength": 64 },
+        "targetProvinceId": { "type": "string", "maxLength": 64 },
+        "detail": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "actorUid", "actorName", "actorCountryId", "turn", "type", "provinceId", "targetProvinceId", "detail", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated player account, gem wallet, owned store packs, and theme."
+    },
+    "/users/{userId}/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/PurchaseReceipt" },
+      "description": "Immutable in-app purchase receipt ledger per user."
+    },
+    "/online_rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/OnlineRoom" },
+      "description": "Live online multiplayer servers/rooms with turn sync and bounded member list."
+    },
+    "/online_rooms/{roomId}/seats/{seatUid}": {
+      "schema": { "$ref": "#/entities/RoomSeat" },
+      "description": "Player nation seats inside a room."
+    },
+    "/online_rooms/{roomId}/actions/{actionId}": {
+      "schema": { "$ref": "#/entities/RoomAction" },
+      "description": "Compact synchronized game delta events and chat messages inside a room."
+    }
+  }
+}

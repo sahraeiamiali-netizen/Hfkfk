@@ -1,0 +1,324 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'almadad.mola.abalfazl@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Entity validation blueprints (called on BOTH create and update)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'gems', 'isVip', 'ownedPackIds',
+          'activeBorderTheme', 'wins', 'matchesPlayed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'gems', 'isVip', 'ownedPackIds',
+          'activeBorderTheme', 'wins', 'matchesPlayed', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.gems is int && data.gems >= 0 && data.gems <= 50000
+        && data.isVip is bool
+        && data.ownedPackIds is list && data.ownedPackIds.size() <= 20
+        && (data.ownedPackIds.size() == 0 || data.ownedPackIds[0] is string)
+        && data.activeBorderTheme is string && data.activeBorderTheme in ['default', 'gold', 'crimson', 'emerald']
+        && data.wins is int && data.wins >= 0 && data.wins <= 10000
+        && data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPurchaseReceipt(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'productId', 'productTitle', 'kind', 'priceLabel', 'gemsGranted', 'mode', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'productId', 'productTitle', 'kind', 'priceLabel', 'gemsGranted', 'mode', 'createdAt'
+        ])
+        && data.uid is string && data.uid == userId && (data.uid == request.auth.uid || isAdmin())
+        && data.productId is string && data.productId.size() >= 2 && data.productId.size() <= 48
+        && data.productId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.productTitle is string && data.productTitle.size() >= 1 && data.productTitle.size() <= 80
+        && data.kind is string && data.kind in ['gem_pack', 'bundle', 'cosmetic', 'boost']
+        && data.priceLabel is string && data.priceLabel.size() >= 1 && data.priceLabel.size() <= 40
+        && data.gemsGranted is int && data.gemsGranted >= 0 && (data.gemsGranted <= 5000 || (isAdmin() && data.gemsGranted <= 50000))
+        && data.mode is string && (data.mode == 'sandbox' || (data.mode == 'admin_manual' && isAdmin()))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidOnlineRoom(data) {
+      return data.keys().hasAll([
+          'code', 'title', 'serverRegion', 'scenario', 'status', 'hostUid',
+          'maxPlayers', 'turn', 'activeSeatIndex', 'playerUids',
+          'lastActionSummary', 'winnerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'title', 'serverRegion', 'scenario', 'status', 'hostUid',
+          'maxPlayers', 'turn', 'activeSeatIndex', 'playerUids',
+          'lastActionSummary', 'winnerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.code is string && data.code.size() >= 4 && data.code.size() <= 12 && data.code.matches('^[A-Z0-9]+$')
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 50
+        && data.serverRegion is string && data.serverRegion in ['middle_east', 'europe', 'global']
+        && data.scenario is string && data.scenario in ['modern', 'coldfront', 'fragmented']
+        && data.status is string && data.status in ['waiting', 'active', 'finished']
+        && data.hostUid is string && isValidId(data.hostUid)
+        && data.maxPlayers is int && data.maxPlayers >= 2 && data.maxPlayers <= 4
+        && data.turn is int && data.turn >= 1 && data.turn <= 9999
+        && data.activeSeatIndex is int && data.activeSeatIndex >= 0 && data.activeSeatIndex <= 3
+        && data.playerUids is list && data.playerUids.size() >= 1 && data.playerUids.size() <= data.maxPlayers
+        && data.playerUids[0] is string
+        && data.lastActionSummary is string && data.lastActionSummary.size() <= 200
+        && data.winnerUid is string && data.winnerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoomSeat(data, roomId, seatUid) {
+      return data.keys().hasAll([
+          'uid', 'roomId', 'displayName', 'countryId', 'seatIndex', 'isHost', 'isVip', 'ready', 'joinedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'roomId', 'displayName', 'countryId', 'seatIndex', 'isHost', 'isVip', 'ready', 'joinedAt'
+        ])
+        && data.uid is string && data.uid == seatUid && data.uid == request.auth.uid
+        && data.roomId is string && data.roomId == roomId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.countryId is string && data.countryId.size() >= 2 && data.countryId.size() <= 40
+        && data.countryId.matches('^[a-z0-9_\\-]+$')
+        && data.seatIndex is int && data.seatIndex >= 0 && data.seatIndex <= 3
+        && data.isHost is bool
+        && data.isVip is bool
+        && data.ready is bool
+        && data.joinedAt is timestamp;
+    }
+
+    function isValidRoomAction(data, roomId) {
+      return data.keys().hasAll([
+          'roomId', 'actorUid', 'actorName', 'actorCountryId', 'turn',
+          'type', 'provinceId', 'targetProvinceId', 'detail', 'summary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'roomId', 'actorUid', 'actorName', 'actorCountryId', 'turn',
+          'type', 'provinceId', 'targetProvinceId', 'detail', 'summary', 'createdAt'
+        ])
+        && data.roomId is string && data.roomId == roomId
+        && data.actorUid is string && data.actorUid == request.auth.uid
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 40
+        && data.actorCountryId is string && data.actorCountryId.size() >= 2 && data.actorCountryId.size() <= 40
+        && data.actorCountryId.matches('^[a-z0-9_\\-]+$')
+        && data.turn is int && data.turn >= 1 && data.turn <= 9999
+        && data.type is string && data.type in ['attack_capture', 'recruit', 'build', 'war_declare', 'end_turn', 'chat', 'boost_supply', 'country_claim']
+        && data.provinceId is string && data.provinceId.size() <= 64
+        && data.targetProvinceId is string && data.targetProvinceId.size() <= 64
+        && data.detail is string && data.detail.size() <= 80
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    // Health check ping document (read-only)
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // Private User Profile, Gem Wallet & Inventory
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().gems == 100
+        && incoming().isVip == false
+        && incoming().ownedPackIds.size() == 0
+        && incoming().wins == 0
+        && incoming().matchesPlayed == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId) && (
+            // Action: Profile name or border theme change
+            (incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'activeBorderTheme', 'updatedAt'])) ||
+            // Action: Sandbox store purchase or gem spend (bounded delta)
+            (incoming().diff(existing()).affectedKeys().hasOnly(['gems', 'isVip', 'ownedPackIds', 'activeBorderTheme', 'updatedAt'])
+              && incoming().gems <= existing().gems + 5000
+              && incoming().ownedPackIds.size() >= existing().ownedPackIds.size()) ||
+            // Action: Match stats update
+            (incoming().diff(existing()).affectedKeys().hasOnly(['wins', 'matchesPlayed', 'updatedAt'])
+              && incoming().wins >= existing().wins
+              && incoming().wins <= existing().wins + 1
+              && incoming().matchesPlayed >= existing().matchesPlayed
+              && incoming().matchesPlayed <= existing().matchesPlayed + 1)
+          )) ||
+          // Action: Admin adjusts player gem/coin balance, VIP, or owned packs
+          (isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['gems', 'isVip', 'ownedPackIds', 'activeBorderTheme', 'updatedAt']))
+        );
+
+      // Immutable Purchase Ledger
+      match /purchases/{purchaseId} {
+        allow get: if isValidId(userId) && isValidId(purchaseId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && ((isOwner(userId) && resource.data.uid == request.auth.uid) || isAdmin());
+        allow create: if isValidId(userId)
+          && isValidId(purchaseId)
+          && isVerified()
+          && (isOwner(userId) || isAdmin())
+          && isValidPurchaseReceipt(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+
+    // Online Multiplayer Rooms / Servers
+    match /online_rooms/{roomId} {
+      allow get: if isValidId(roomId) && isSignedIn();
+      allow list: if isSignedIn() && (
+        resource.data.status in ['waiting', 'active']
+        || request.auth.uid in resource.data.playerUids
+        || isAdmin()
+      );
+
+      allow create: if isValidId(roomId)
+        && isVerified()
+        && isValidOnlineRoom(incoming())
+        && incoming().hostUid == request.auth.uid
+        && incoming().status == 'waiting'
+        && incoming().turn == 1
+        && incoming().activeSeatIndex == 0
+        && incoming().playerUids.size() == 1
+        && incoming().playerUids[0] == request.auth.uid
+        && incoming().winnerUid == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(roomId)
+        && isVerified()
+        && isValidOnlineRoom(incoming())
+        && existing().status != 'finished'
+        && incoming().code == existing().code
+        && incoming().hostUid == existing().hostUid
+        && incoming().serverRegion == existing().serverRegion
+        && incoming().scenario == existing().scenario
+        && incoming().maxPlayers == existing().maxPlayers
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: New player joins waiting room
+          (existing().status == 'waiting'
+            && !(request.auth.uid in existing().playerUids)
+            && existing().playerUids.size() < existing().maxPlayers
+            && incoming().playerUids.size() == existing().playerUids.size() + 1
+            && incoming().playerUids.hasAll(existing().playerUids)
+            && request.auth.uid in incoming().playerUids
+            && incoming().diff(existing()).affectedKeys().hasOnly(['playerUids', 'lastActionSummary', 'updatedAt'])) ||
+          // Action: Host starts the match
+          (existing().hostUid == request.auth.uid
+            && existing().status == 'waiting'
+            && incoming().status == 'active'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastActionSummary', 'updatedAt'])) ||
+          // Action: Member pushes turn/action summary
+          (request.auth.uid in existing().playerUids
+            && existing().status == 'active'
+            && incoming().turn >= existing().turn
+            && incoming().turn <= existing().turn + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['turn', 'activeSeatIndex', 'lastActionSummary', 'updatedAt'])) ||
+          // Action: Member declares match finish
+          (request.auth.uid in existing().playerUids
+            && existing().status == 'active'
+            && incoming().status == 'finished'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'winnerUid', 'lastActionSummary', 'updatedAt'])) ||
+          // Action: Admin closes room
+          (isAdmin()
+            && incoming().status == 'finished'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastActionSummary', 'updatedAt']))
+        );
+
+      allow delete: if isValidId(roomId)
+        && isVerified()
+        && ((existing().hostUid == request.auth.uid && existing().status == 'waiting') || isAdmin());
+
+      // Room Seats Subcollection (Master Gate + atomic getAfter membership check)
+      match /seats/{seatUid} {
+        allow get: if isValidId(roomId) && isValidId(seatUid) && isSignedIn();
+        allow list: if isValidId(roomId) && isSignedIn() && resource.data.roomId == roomId;
+        allow create: if isValidId(roomId)
+          && isValidId(seatUid)
+          && isVerified()
+          && seatUid == request.auth.uid
+          && isValidRoomSeat(incoming(), roomId, seatUid)
+          && incoming().joinedAt == request.time
+          && request.auth.uid in getAfter(/databases/$(database)/documents/online_rooms/$(roomId)).data.playerUids;
+        allow update: if isValidId(roomId)
+          && isValidId(seatUid)
+          && isVerified()
+          && seatUid == request.auth.uid
+          && isValidRoomSeat(incoming(), roomId, seatUid)
+          && incoming().uid == existing().uid
+          && incoming().roomId == existing().roomId
+          && incoming().joinedAt == existing().joinedAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['countryId', 'ready', 'displayName']);
+        allow delete: if isValidId(roomId)
+          && isValidId(seatUid)
+          && isVerified()
+          && seatUid == request.auth.uid;
+      }
+
+      // Room Actions & Chat Delta Stream (Master Gate verifies membership on parent room)
+      match /actions/{actionId} {
+        allow get: if isValidId(roomId)
+          && isValidId(actionId)
+          && isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/online_rooms/$(roomId)).data.playerUids;
+        allow list: if isValidId(roomId)
+          && isSignedIn()
+          && resource.data.roomId == roomId
+          && request.auth.uid in get(/databases/$(database)/documents/online_rooms/$(roomId)).data.playerUids;
+        allow create: if isValidId(roomId)
+          && isValidId(actionId)
+          && isVerified()
+          && isValidRoomAction(incoming(), roomId)
+          && incoming().createdAt == request.time
+          && request.auth.uid in get(/databases/$(database)/documents/online_rooms/$(roomId)).data.playerUids;
+      }
+    }
+  }
+}

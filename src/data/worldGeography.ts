@@ -1,0 +1,226 @@
+import { type NodeType } from '../types/game';
+
+export interface WaterLabel {
+  id: string;
+  name: string;
+  lon: number;
+  lat: number;
+  kind: 'ocean' | 'sea' | 'gulf' | 'strait';
+  minZoom: number;
+  angle?: number; // radians, subtle cartographic tilt
+}
+
+export const WATER_LABELS: WaterLabel[] = [
+  // Major Oceans (visible from global far zoom)
+  { id: 'oc_atl_n', name: 'اقیانوس اطلس شمالی', lon: -42, lat: 33, kind: 'ocean', minZoom: 1.0, angle: -0.18 },
+  { id: 'oc_atl_s', name: 'اقیانوس اطلس جنوبی', lon: -16, lat: -22, kind: 'ocean', minZoom: 1.0, angle: 0.06 },
+  { id: 'oc_pac_w', name: 'اقیانوس آرام غربی', lon: 158, lat: 18, kind: 'ocean', minZoom: 1.0 },
+  { id: 'oc_pac_e', name: 'اقیانوس آرام شرقی', lon: -132, lat: 12, kind: 'ocean', minZoom: 1.0 },
+  { id: 'oc_pac_s', name: 'اقیانوس آرام جنوبی', lon: -118, lat: -26, kind: 'ocean', minZoom: 1.0 },
+  { id: 'oc_ind', name: 'اقیانوس هند', lon: 78, lat: -16, kind: 'ocean', minZoom: 1.0 },
+  { id: 'oc_arc', name: 'اقیانوس منجمد شمالی', lon: 25, lat: 72, kind: 'ocean', minZoom: 1.0 },
+
+  // Major Seas & Gulfs (visible from regional/mid zoom)
+  { id: 'sea_med', name: 'دریای مدیترانه', lon: 17.5, lat: 35.4, kind: 'sea', minZoom: 1.65, angle: -0.05 },
+  { id: 'sea_blk', name: 'دریای سیاه', lon: 34.2, lat: 43.3, kind: 'sea', minZoom: 2.0 },
+  { id: 'sea_cas', name: 'دریای خزر', lon: 50.8, lat: 41.6, kind: 'sea', minZoom: 1.9, angle: 0.28 },
+  { id: 'gulf_per', name: 'خلیج فارس', lon: 51.4, lat: 26.8, kind: 'gulf', minZoom: 2.2, angle: 0.42 },
+  { id: 'sea_oma', name: 'دریای عمان', lon: 58.6, lat: 24.4, kind: 'sea', minZoom: 2.5 },
+  { id: 'str_hor', name: 'تنگه هرمز', lon: 56.3, lat: 26.3, kind: 'strait', minZoom: 3.9 },
+  { id: 'sea_red', name: 'دریای سرخ', lon: 38.4, lat: 20.8, kind: 'sea', minZoom: 2.0, angle: 0.95 },
+  { id: 'gulf_ade', name: 'خلیج عدن', lon: 47.6, lat: 12.6, kind: 'gulf', minZoom: 2.5 },
+  { id: 'str_bab', name: 'تنگه باب‌المندب', lon: 43.4, lat: 12.6, kind: 'strait', minZoom: 4.1 },
+  { id: 'sea_ara', name: 'دریای عرب', lon: 64.5, lat: 14.5, kind: 'sea', minZoom: 1.6 },
+  { id: 'gulf_ben', name: 'خلیج بنگال', lon: 88.5, lat: 13.5, kind: 'gulf', minZoom: 1.7 },
+  { id: 'sea_scs', name: 'دریای چین جنوبی', lon: 114.2, lat: 14.0, kind: 'sea', minZoom: 1.8 },
+  { id: 'sea_ecs', name: 'دریای چین شرقی', lon: 125.0, lat: 28.5, kind: 'sea', minZoom: 2.2 },
+  { id: 'sea_yel', name: 'دریای زرد', lon: 123.3, lat: 35.8, kind: 'sea', minZoom: 2.7 },
+  { id: 'sea_jpn', name: 'دریای ژاپن', lon: 135.2, lat: 40.0, kind: 'sea', minZoom: 2.1, angle: -0.4 },
+  { id: 'sea_okh', name: 'دریای اختسک', lon: 149.0, lat: 54.0, kind: 'sea', minZoom: 2.0 },
+  { id: 'sea_ber', name: 'دریای برینگ', lon: -176.0, lat: 58.0, kind: 'sea', minZoom: 1.8 },
+  { id: 'sea_jav', name: 'دریای جاوه', lon: 111.5, lat: -5.2, kind: 'sea', minZoom: 2.6 },
+  { id: 'sea_tas', name: 'دریای تاسمان', lon: 160.5, lat: -36.5, kind: 'sea', minZoom: 1.9 },
+  { id: 'sea_nor', name: 'دریای شمال', lon: 3.6, lat: 56.2, kind: 'sea', minZoom: 2.2 },
+  { id: 'sea_bal', name: 'دریای بالتیک', lon: 19.6, lat: 57.6, kind: 'sea', minZoom: 2.4, angle: -0.5 },
+  { id: 'sea_nwg', name: 'دریای نروژ', lon: 2.0, lat: 66.5, kind: 'sea', minZoom: 1.9 },
+  { id: 'sea_bar', name: 'دریای بارنتس', lon: 38.0, lat: 72.0, kind: 'sea', minZoom: 1.8 },
+  { id: 'sea_aeg', name: 'دریای اژه', lon: 25.0, lat: 38.2, kind: 'sea', minZoom: 3.4 },
+  { id: 'sea_adr', name: 'دریای آدریاتیک', lon: 16.0, lat: 42.8, kind: 'sea', minZoom: 3.3, angle: 0.72 },
+  { id: 'gulf_mex', name: 'خلیج مکزیک', lon: -90.2, lat: 25.0, kind: 'gulf', minZoom: 1.7 },
+  { id: 'sea_car', name: 'دریای کارائیب', lon: -74.5, lat: 14.8, kind: 'sea', minZoom: 1.8 },
+  { id: 'gulf_hud', name: 'خلیج هودسن', lon: -84.0, lat: 60.0, kind: 'gulf', minZoom: 1.8 },
+  { id: 'gulf_gui', name: 'خلیج گینه', lon: 2.5, lat: 0.5, kind: 'gulf', minZoom: 1.7 },
+  { id: 'str_moz', name: 'کانال موزامبیک', lon: 42.5, lat: -19.5, kind: 'strait', minZoom: 2.5, angle: 1.0 },
+  { id: 'str_mal', name: 'تنگه مالاکا', lon: 101.2, lat: 3.0, kind: 'strait', minZoom: 3.6, angle: 0.65 },
+  { id: 'sea_phi', name: 'دریای فیلیپین', lon: 133.5, lat: 18.0, kind: 'sea', minZoom: 1.9 },
+  { id: 'sea_cor', name: 'دریای مرجان', lon: 155.0, lat: -18.5, kind: 'sea', minZoom: 2.1 },
+];
+
+export interface ExtraCitySeed {
+  name: string;
+  countryId: string;
+  lon: number;
+  lat: number;
+  type: NodeType;
+  pop: number;
+  importance: 1 | 2 | 3;
+}
+
+/** Curated dense real-world cities across all continents (Persian names + exact coordinates). */
+export const EXTRA_WORLD_CITIES: ExtraCitySeed[] = [
+  // Iran — extensive real cities across all regions!
+  { name: 'رشت', countryId: 'iran', lon: 49.59, lat: 37.28, type: 'Port', pop: 950, importance: 2 },
+  { name: 'ساری', countryId: 'iran', lon: 53.06, lat: 36.56, type: 'Standard', pop: 550, importance: 3 },
+  { name: 'گرگان', countryId: 'iran', lon: 54.44, lat: 36.84, type: 'Standard', pop: 480, importance: 3 },
+  { name: 'بندرانزلی', countryId: 'iran', lon: 49.46, lat: 37.47, type: 'Port', pop: 180, importance: 3 },
+  { name: 'قزوین', countryId: 'iran', lon: 50.0, lat: 36.27, type: 'Industrial', pop: 650, importance: 3 },
+  { name: 'قم', countryId: 'iran', lon: 50.88, lat: 34.64, type: 'Standard', pop: 1300, importance: 2 },
+  { name: 'اراک', countryId: 'iran', lon: 49.69, lat: 34.09, type: 'Industrial', pop: 620, importance: 3 },
+  { name: 'کاشان', countryId: 'iran', lon: 51.43, lat: 33.98, type: 'Standard', pop: 420, importance: 3 },
+  { name: 'یزد', countryId: 'iran', lon: 54.36, lat: 31.89, type: 'Standard', pop: 680, importance: 2 },
+  { name: 'اردبیل', countryId: 'iran', lon: 48.29, lat: 38.25, type: 'Fortress', pop: 640, importance: 3 },
+  { name: 'زنجان', countryId: 'iran', lon: 48.48, lat: 36.67, type: 'Standard', pop: 530, importance: 3 },
+  { name: 'ارومیه', countryId: 'iran', lon: 45.07, lat: 37.55, type: 'Fortress', pop: 820, importance: 2 },
+  { name: 'خوی', countryId: 'iran', lon: 44.95, lat: 38.55, type: 'Standard', pop: 390, importance: 3 },
+  { name: 'مراغه', countryId: 'iran', lon: 46.24, lat: 37.39, type: 'Standard', pop: 270, importance: 3 },
+  { name: 'سنندج', countryId: 'iran', lon: 47.0, lat: 35.31, type: 'Fortress', pop: 520, importance: 2 },
+  { name: 'همدان', countryId: 'iran', lon: 48.51, lat: 34.8, type: 'Standard', pop: 710, importance: 2 },
+  { name: 'ایلام', countryId: 'iran', lon: 46.42, lat: 33.64, type: 'Standard', pop: 240, importance: 3 },
+  { name: 'خرم‌آباد', countryId: 'iran', lon: 48.35, lat: 33.49, type: 'Standard', pop: 540, importance: 3 },
+  { name: 'دزفول', countryId: 'iran', lon: 48.4, lat: 32.38, type: 'Airbase', pop: 440, importance: 3 },
+  { name: 'آبادان', countryId: 'iran', lon: 48.3, lat: 30.34, type: 'Port', pop: 350, importance: 2 },
+  { name: 'ماهشهر', countryId: 'iran', lon: 49.19, lat: 30.56, type: 'Resource', pop: 280, importance: 3 },
+  { name: 'بوشهر', countryId: 'iran', lon: 50.84, lat: 28.92, type: 'Port', pop: 320, importance: 2 },
+  { name: 'شهرکرد', countryId: 'iran', lon: 50.86, lat: 32.32, type: 'Standard', pop: 240, importance: 3 },
+  { name: 'یاسوج', countryId: 'iran', lon: 51.59, lat: 30.67, type: 'Standard', pop: 220, importance: 3 },
+  { name: 'جاسک', countryId: 'iran', lon: 57.77, lat: 25.64, type: 'Port', pop: 80, importance: 3 },
+  { name: 'قشم', countryId: 'iran', lon: 56.27, lat: 26.95, type: 'Port', pop: 150, importance: 3 },
+  { name: 'کیش', countryId: 'iran', lon: 53.98, lat: 26.53, type: 'Port', pop: 60, importance: 3 },
+  { name: 'زاهدان', countryId: 'iran', lon: 60.86, lat: 29.49, type: 'Fortress', pop: 720, importance: 2 },
+  { name: 'چابهار', countryId: 'iran', lon: 60.64, lat: 25.29, type: 'Port', pop: 220, importance: 2 },
+  { name: 'بیرجند', countryId: 'iran', lon: 59.22, lat: 32.87, type: 'Standard', pop: 290, importance: 3 },
+  { name: 'بجنورد', countryId: 'iran', lon: 57.33, lat: 37.47, type: 'Standard', pop: 340, importance: 3 },
+  { name: 'نیشابور', countryId: 'iran', lon: 58.8, lat: 36.21, type: 'Standard', pop: 450, importance: 3 },
+  { name: 'سبزوار', countryId: 'iran', lon: 57.68, lat: 36.21, type: 'Standard', pop: 320, importance: 3 },
+
+  // Middle East & Caucasus
+  { name: 'کربلا', countryId: 'iraq', lon: 44.02, lat: 32.6, type: 'Standard', pop: 1200, importance: 2 },
+  { name: 'نجف', countryId: 'iraq', lon: 44.32, lat: 32.0, type: 'Standard', pop: 1000, importance: 2 },
+  { name: 'سلیمانیه', countryId: 'iraq', lon: 45.43, lat: 35.56, type: 'Standard', pop: 900, importance: 3 },
+  { name: 'اربیل', countryId: 'iraq', lon: 44.01, lat: 36.19, type: 'Standard', pop: 1100, importance: 2 },
+  { name: 'کرکوک', countryId: 'iraq', lon: 44.39, lat: 35.47, type: 'Resource', pop: 970, importance: 3 },
+  { name: 'آنتالیا', countryId: 'turkey', lon: 30.71, lat: 36.89, type: 'Port', pop: 2500, importance: 2 },
+  { name: 'قونیه', countryId: 'turkey', lon: 32.49, lat: 37.87, type: 'Standard', pop: 2200, importance: 3 },
+  { name: 'ترابزون', countryId: 'turkey', lon: 39.72, lat: 41.0, type: 'Port', pop: 800, importance: 2 },
+  { name: 'وان', countryId: 'turkey', lon: 43.38, lat: 38.49, type: 'Fortress', pop: 1100, importance: 3 },
+  { name: 'غازی‌عینتاب', countryId: 'turkey', lon: 37.38, lat: 37.06, type: 'Industrial', pop: 2100, importance: 2 },
+  { name: 'بورسا', countryId: 'turkey', lon: 29.06, lat: 40.18, type: 'Industrial', pop: 3100, importance: 2 },
+  { name: 'لاذقیه', countryId: 'syria', lon: 35.79, lat: 35.52, type: 'Port', pop: 700, importance: 2 },
+  { name: 'حمص', countryId: 'syria', lon: 36.72, lat: 34.73, type: 'Standard', pop: 800, importance: 3 },
+  { name: 'مدینه', countryId: 'saudi', lon: 39.61, lat: 24.47, type: 'Standard', pop: 1500, importance: 2 },
+  { name: 'مکه', countryId: 'saudi', lon: 39.83, lat: 21.39, type: 'Standard', pop: 2400, importance: 2 },
+  { name: 'تبوک', countryId: 'saudi', lon: 36.57, lat: 28.38, type: 'Airbase', pop: 700, importance: 3 },
+  { name: 'جیزان', countryId: 'saudi', lon: 42.55, lat: 16.89, type: 'Port', pop: 400, importance: 3 },
+  { name: 'اسکندریه', countryId: 'egypt', lon: 29.92, lat: 31.2, type: 'Port', pop: 5400, importance: 2 },
+  { name: 'پورت‌سعید', countryId: 'egypt', lon: 32.3, lat: 31.26, type: 'Port', pop: 800, importance: 2 },
+  { name: 'اقصر', countryId: 'egypt', lon: 32.64, lat: 25.69, type: 'Standard', pop: 500, importance: 3 },
+  { name: 'حیفا', countryId: 'israel', lon: 34.99, lat: 32.79, type: 'Port', pop: 285, importance: 2 },
+
+  // Europe
+  { name: 'میلان', countryId: 'italy', lon: 9.19, lat: 45.46, type: 'Industrial', pop: 3200, importance: 1 },
+  { name: 'ناپل', countryId: 'italy', lon: 14.27, lat: 40.85, type: 'Port', pop: 3000, importance: 2 },
+  { name: 'ونیز', countryId: 'italy', lon: 12.31, lat: 45.44, type: 'Port', pop: 850, importance: 3 },
+  { name: 'پالرمو', countryId: 'italy', lon: 13.36, lat: 38.11, type: 'Port', pop: 1200, importance: 2 },
+  { name: 'لیون', countryId: 'france', lon: 4.83, lat: 45.76, type: 'Industrial', pop: 1700, importance: 2 },
+  { name: 'مارسی', countryId: 'france', lon: 5.37, lat: 43.3, type: 'Port', pop: 1600, importance: 2 },
+  { name: 'بوردو', countryId: 'france', lon: -0.58, lat: 44.84, type: 'Port', pop: 1000, importance: 3 },
+  { name: 'تولوز', countryId: 'france', lon: 1.44, lat: 43.6, type: 'Airbase', pop: 1050, importance: 3 },
+  { name: 'نیس', countryId: 'france', lon: 7.26, lat: 43.7, type: 'Port', pop: 950, importance: 3 },
+  { name: 'مونیخ', countryId: 'germany', lon: 11.58, lat: 48.14, type: 'Industrial', pop: 2600, importance: 1 },
+  { name: 'هامبورگ', countryId: 'germany', lon: 9.99, lat: 53.55, type: 'Port', pop: 1900, importance: 2 },
+  { name: 'کلن', countryId: 'germany', lon: 6.96, lat: 50.94, type: 'Industrial', pop: 1100, importance: 3 },
+  { name: 'اشتوتگارت', countryId: 'germany', lon: 9.18, lat: 48.78, type: 'Industrial', pop: 950, importance: 3 },
+  { name: 'منچستر', countryId: 'uk', lon: -2.24, lat: 53.48, type: 'Industrial', pop: 2800, importance: 2 },
+  { name: 'گلاسکو', countryId: 'uk', lon: -4.25, lat: 55.86, type: 'Port', pop: 1700, importance: 2 },
+  { name: 'بیرمنگام', countryId: 'uk', lon: -1.89, lat: 52.49, type: 'Industrial', pop: 2600, importance: 3 },
+  { name: 'بارسلونا', countryId: 'spain', lon: 2.17, lat: 41.39, type: 'Port', pop: 5500, importance: 1 },
+  { name: 'والنسیا', countryId: 'spain', lon: -0.38, lat: 39.47, type: 'Port', pop: 1600, importance: 2 },
+  { name: 'سویا', countryId: 'spain', lon: -5.98, lat: 37.39, type: 'Standard', pop: 1500, importance: 3 },
+  { name: 'کراکوف', countryId: 'poland', lon: 19.94, lat: 50.06, type: 'Standard', pop: 800, importance: 2 },
+  { name: 'گدانسک', countryId: 'poland', lon: 18.65, lat: 54.35, type: 'Port', pop: 480, importance: 2 },
+  { name: 'ورتسواف', countryId: 'poland', lon: 17.04, lat: 51.11, type: 'Industrial', pop: 670, importance: 3 },
+  { name: 'خارکف', countryId: 'ukraine', lon: 36.23, lat: 49.99, type: 'Industrial', pop: 1400, importance: 2 },
+  { name: 'دنیپرو', countryId: 'ukraine', lon: 35.05, lat: 48.46, type: 'Industrial', pop: 990, importance: 2 },
+  { name: 'زاپروژیا', countryId: 'ukraine', lon: 35.14, lat: 47.84, type: 'Standard', pop: 720, importance: 3 },
+
+  // Russia
+  { name: 'کازان', countryId: 'russia', lon: 49.12, lat: 55.79, type: 'Industrial', pop: 1300, importance: 2 },
+  { name: 'روستوف', countryId: 'russia', lon: 39.7, lat: 47.23, type: 'Fortress', pop: 1140, importance: 2 },
+  { name: 'سوچی', countryId: 'russia', lon: 39.73, lat: 43.6, type: 'Port', pop: 460, importance: 3 },
+  { name: 'مورمانسک', countryId: 'russia', lon: 33.08, lat: 68.97, type: 'Port', pop: 280, importance: 2 },
+  { name: 'سامارا', countryId: 'russia', lon: 50.1, lat: 53.2, type: 'Industrial', pop: 1170, importance: 3 },
+  { name: 'اومسک', countryId: 'russia', lon: 73.37, lat: 54.99, type: 'Standard', pop: 1150, importance: 3 },
+  { name: 'کراسنویارسک', countryId: 'russia', lon: 92.89, lat: 56.01, type: 'Resource', pop: 1100, importance: 2 },
+  { name: 'ایرکوتسک', countryId: 'russia', lon: 104.3, lat: 52.29, type: 'Standard', pop: 620, importance: 3 },
+  { name: 'خاباروفسک', countryId: 'russia', lon: 135.07, lat: 48.48, type: 'Fortress', pop: 610, importance: 3 },
+
+  // Asia
+  { name: 'شانگهای', countryId: 'china', lon: 121.47, lat: 31.23, type: 'Port', pop: 26000, importance: 1 },
+  { name: 'گوانگژو', countryId: 'china', lon: 113.26, lat: 23.13, type: 'Industrial', pop: 18000, importance: 1 },
+  { name: 'شنژن', countryId: 'china', lon: 114.06, lat: 22.54, type: 'Port', pop: 17500, importance: 2 },
+  { name: 'چنگدو', countryId: 'china', lon: 104.07, lat: 30.57, type: 'Industrial', pop: 21000, importance: 2 },
+  { name: 'ووهان', countryId: 'china', lon: 114.31, lat: 30.59, type: 'Industrial', pop: 12000, importance: 2 },
+  { name: 'شی‌آن', countryId: 'china', lon: 108.94, lat: 34.34, type: 'Standard', pop: 12900, importance: 2 },
+  { name: 'هاربین', countryId: 'china', lon: 126.53, lat: 45.8, type: 'Fortress', pop: 10000, importance: 2 },
+  { name: 'اورومچی', countryId: 'china', lon: 87.62, lat: 43.83, type: 'Standard', pop: 4000, importance: 2 },
+  { name: 'لهاسا', countryId: 'china', lon: 91.11, lat: 29.65, type: 'Fortress', pop: 860, importance: 3 },
+  { name: 'چینگ‌دائو', countryId: 'china', lon: 120.38, lat: 36.07, type: 'Port', pop: 10000, importance: 3 },
+  { name: 'بمبئی', countryId: 'india', lon: 72.88, lat: 19.08, type: 'Port', pop: 21000, importance: 1 },
+  { name: 'بنگلور', countryId: 'india', lon: 77.59, lat: 12.97, type: 'Industrial', pop: 13000, importance: 2 },
+  { name: 'کلکته', countryId: 'india', lon: 88.36, lat: 22.57, type: 'Port', pop: 15000, importance: 2 },
+  { name: 'چنای', countryId: 'india', lon: 80.27, lat: 13.08, type: 'Port', pop: 11000, importance: 2 },
+  { name: 'حیدرآباد', countryId: 'india', lon: 78.49, lat: 17.39, type: 'Standard', pop: 10500, importance: 2 },
+  { name: 'کراچی', countryId: 'pakistan', lon: 67.01, lat: 24.86, type: 'Port', pop: 16500, importance: 1 },
+  { name: 'لاهور', countryId: 'pakistan', lon: 74.36, lat: 31.52, type: 'Industrial', pop: 13000, importance: 2 },
+  { name: 'پیشاور', countryId: 'pakistan', lon: 71.52, lat: 34.01, type: 'Fortress', pop: 2300, importance: 3 },
+  { name: 'گوادر', countryId: 'pakistan', lon: 62.33, lat: 25.13, type: 'Port', pop: 140, importance: 2 },
+  { name: 'هرات', countryId: 'afghanistan', lon: 62.2, lat: 34.35, type: 'Standard', pop: 600, importance: 2 },
+  { name: 'مزارشریف', countryId: 'afghanistan', lon: 67.11, lat: 36.71, type: 'Standard', pop: 500, importance: 2 },
+  { name: 'قندهار', countryId: 'afghanistan', lon: 65.71, lat: 31.63, type: 'Fortress', pop: 650, importance: 3 },
+  { name: 'اوساکا', countryId: 'japan', lon: 135.5, lat: 34.69, type: 'Port', pop: 19000, importance: 2 },
+  { name: 'ناگویا', countryId: 'japan', lon: 136.91, lat: 35.18, type: 'Industrial', pop: 9500, importance: 3 },
+  { name: 'ساپورو', countryId: 'japan', lon: 141.35, lat: 43.06, type: 'Standard', pop: 2000, importance: 2 },
+  { name: 'فوکواوکا', countryId: 'japan', lon: 130.4, lat: 33.59, type: 'Port', pop: 1600, importance: 3 },
+  { name: 'بوسان', countryId: 'south_korea', lon: 129.08, lat: 35.18, type: 'Port', pop: 3400, importance: 2 },
+  { name: 'اینچئون', countryId: 'south_korea', lon: 126.71, lat: 37.46, type: 'Port', pop: 3000, importance: 3 },
+  { name: 'سورابایا', countryId: 'indonesia', lon: 112.75, lat: -7.25, type: 'Port', pop: 2900, importance: 2 },
+  { name: 'مدان', countryId: 'indonesia', lon: 98.67, lat: 3.59, type: 'Port', pop: 2500, importance: 3 },
+  { name: 'ماکاسار', countryId: 'indonesia', lon: 119.43, lat: -5.14, type: 'Port', pop: 1500, importance: 3 },
+
+  // Americas
+  { name: 'لس‌آنجلس', countryId: 'usa', lon: -118.24, lat: 34.05, type: 'Port', pop: 13000, importance: 1 },
+  { name: 'شیکاگو', countryId: 'usa', lon: -87.63, lat: 41.88, type: 'Industrial', pop: 9400, importance: 1 },
+  { name: 'هیوستون', countryId: 'usa', lon: -95.37, lat: 29.76, type: 'Resource', pop: 7100, importance: 2 },
+  { name: 'میامی', countryId: 'usa', lon: -80.19, lat: 25.76, type: 'Port', pop: 6100, importance: 2 },
+  { name: 'سیاتل', countryId: 'usa', lon: -122.33, lat: 47.61, type: 'Port', pop: 4000, importance: 2 },
+  { name: 'سانفرانسیسکو', countryId: 'usa', lon: -122.42, lat: 37.77, type: 'Industrial', pop: 4700, importance: 2 },
+  { name: 'بوستون', countryId: 'usa', lon: -71.06, lat: 42.36, type: 'Port', pop: 4900, importance: 3 },
+  { name: 'دنور', countryId: 'usa', lon: -104.99, lat: 39.74, type: 'Airbase', pop: 2900, importance: 3 },
+  { name: 'انکوریج', countryId: 'usa', lon: -149.9, lat: 61.22, type: 'Airbase', pop: 290, importance: 2 },
+  { name: 'ونکوور', countryId: 'canada', lon: -123.12, lat: 49.28, type: 'Port', pop: 2600, importance: 2 },
+  { name: 'مونترال', countryId: 'canada', lon: -73.57, lat: 45.5, type: 'Industrial', pop: 4300, importance: 2 },
+  { name: 'کلگری', countryId: 'canada', lon: -114.07, lat: 51.05, type: 'Resource', pop: 1600, importance: 3 },
+  { name: 'سائوپائولو', countryId: 'brazil', lon: -46.63, lat: -23.55, type: 'Industrial', pop: 22000, importance: 1 },
+  { name: 'ریودوژانیرو', countryId: 'brazil', lon: -43.17, lat: -22.91, type: 'Port', pop: 13500, importance: 1 },
+  { name: 'مانائوس', countryId: 'brazil', lon: -60.02, lat: -3.12, type: 'Standard', pop: 2200, importance: 2 },
+  { name: 'سالوادور', countryId: 'brazil', lon: -38.5, lat: -12.97, type: 'Port', pop: 3900, importance: 3 },
+
+  // Oceania & Africa
+  { name: 'سیدنی', countryId: 'australia', lon: 151.21, lat: -33.87, type: 'Port', pop: 5300, importance: 1 },
+  { name: 'ملبورن', countryId: 'australia', lon: 144.96, lat: -37.81, type: 'Industrial', pop: 5100, importance: 2 },
+  { name: 'پرت', countryId: 'australia', lon: 115.86, lat: -31.95, type: 'Port', pop: 2100, importance: 2 },
+  { name: 'بریزبن', countryId: 'australia', lon: 153.03, lat: -27.47, type: 'Port', pop: 2600, importance: 3 },
+  { name: 'ژوهانسبورگ', countryId: 'south_africa', lon: 28.05, lat: -26.2, type: 'Industrial', pop: 6000, importance: 1 },
+  { name: 'کیپ‌تاون', countryId: 'south_africa', lon: 18.42, lat: -33.92, type: 'Port', pop: 4700, importance: 2 },
+  { name: 'دوربان', countryId: 'south_africa', lon: 31.02, lat: -29.86, type: 'Port', pop: 3200, importance: 3 },
+];
